@@ -8,11 +8,15 @@ import MainLayout from '../layouts/MainLayout';
 import StudentDashboardPage from '../features/student/StudentDashboardPage';
 import BrowseScholarshipsPage from '../features/student/BrowseScholarshipsPage';
 import MyApplicationsPage from '../features/student/MyApplicationsPage';
+import StudentApplicationDetailsPage from '../features/student/StudentApplicationDetailsPage';
 import StudentSettingsPage from '../features/student/StudentSettingsPage';
 import ProviderDashboardPage from '../features/provider/ProviderDashboardPage';
 import ProviderCreateScholarshipPage from '../features/provider/ProviderCreateScholarshipPage';
 import ProviderScholarshipsPage from '../features/provider/ProviderScholarshipsPage';
 import ProviderScholarshipDetailsPage from '../features/provider/ProviderScholarshipDetailsPage';
+import ApplicantPipelinePage from '../features/provider/ApplicantPipelinePage';
+import ProviderApplicantDetailsPage from '../features/provider/ProviderApplicantDetailsPage';
+import ActiveScholarsPage from '../features/provider/ActiveScholarsPage';
 import ProviderSettingsPage from '../features/provider/ProviderSettingsPage';
 import AdminDashboardPage from '../features/admin/AdminDashboardPage';
 import ProviderAccountsPage from '../features/admin/ProviderAccountsPage';
@@ -23,7 +27,6 @@ import AuditTrailPage from '../features/admin/AuditTrailPage';
 import AdminReportsPage from '../features/admin/AdminReportsPage';
 import { ArchiveManagementPage } from '../features/admin/ArchiveManagementPage';
 import AdminSettingsPage from '../features/admin/AdminSettingsPage';
-import PagePlaceholder from '../components/ui/PagePlaceholder';
 
 const AppRoutes = () => {
   return (
@@ -54,6 +57,10 @@ const AppRoutes = () => {
           element={<MyApplicationsPage />}
         />
         <Route
+          path="applications/:applicationId"
+          element={<StudentApplicationDetailsPage />}
+        />
+        <Route
           path="settings"
           element={<StudentSettingsPage />}
         />
@@ -81,21 +88,15 @@ const AppRoutes = () => {
         />
         <Route
           path="applicants"
-          element={
-            <PagePlaceholder
-              title="Applicant Pipeline"
-              description="Review, screen, and approve student applications."
-            />
-          }
+          element={<ApplicantPipelinePage />}
+        />
+        <Route
+          path="applicants/:applicationId"
+          element={<ProviderApplicantDetailsPage />}
         />
         <Route
           path="scholars"
-          element={
-            <PagePlaceholder
-              title="Active Scholars"
-              description="Monitor awarded scholars and disbursement compliance."
-            />
-          }
+          element={<ActiveScholarsPage />}
         />
         <Route
           path="settings"

@@ -6,14 +6,13 @@ import {
   type MouseEvent,
 } from 'react';
 import { createPortal } from 'react-dom';
+import { useNavigate } from 'react-router-dom';
 import {
-  Download,
   Eye,
   FileSearch,
   FileText,
   FileX2,
   GraduationCap,
-  LoaderCircle,
   MoreVertical,
   X,
 } from 'lucide-react';
@@ -29,7 +28,6 @@ import FeedbackModal, {
 } from '../../components/ui/FeedbackModal';
 import {
   studentScholarshipApi,
-  type StudentApplicationDetail,
   type StudentApplicationStats,
   type StudentApplicationSummary,
 } from '../../config/api/scholarship.api';
@@ -43,17 +41,6 @@ const formatShortDate = (iso: string | null): string => {
     day: 'numeric',
     year: 'numeric',
   });
-};
-
-const formatCurrency = (val: number | null): string | null => {
-  if (val === null || val === undefined) return null;
-  return `₱${val.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
-};
-
-const formatFileSize = (bytes: number): string => {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 };
 
 const formatGrantBenefit = (row: StudentApplicationSummary): string => {
@@ -97,18 +84,13 @@ const isUnderReviewStatus = (status: string) => {
 };
 
 const MyApplicationsPage = () => {
+  const navigate = useNavigate();
   const [stats, setStats] = useState<StudentApplicationStats | null>(null);
   const [applications, setApplications] = useState<StudentApplicationSummary[]>(
     []
   );
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState('');
-  const [selectedApp, setSelectedApp] =
-    useState<StudentApplicationSummary | null>(null);
-  const [fullDetails, setFullDetails] =
-    useState<StudentApplicationDetail | null>(null);
-  const [isLoadingDetails, setIsLoadingDetails] = useState(false);
-  const [downloadingDocId, setDownloadingDocId] = useState<number | null>(null);
   const [cancelTarget, setCancelTarget] =
     useState<StudentApplicationSummary | null>(null);
   const [isCancelling, setIsCancelling] = useState(false);
@@ -311,53 +293,7 @@ const MyApplicationsPage = () => {
   );
 
   const handleOpenDetails = (row: StudentApplicationSummary) => {
-    setSelectedApp(row);
-    setFullDetails(null);
-    setIsLoadingDetails(true);
-    void studentScholarshipApi
-      .getMyApplicationDetails(row.id)
-      .then((res) => {
-        if (res.data) setFullDetails(res.data);
-      })
-      .catch(() => {
-        // Keep summary fallback if detail fetch fails
-      })
-      .finally(() => setIsLoadingDetails(false));
-  };
-
-  const handleOpenDocument = async (
-    applicationId: number,
-    documentId: number,
-    filename: string
-  ) => {
-    setDownloadingDocId(documentId);
-    try {
-      const blob = await studentScholarshipApi.getMyApplicationDocumentBlob(
-        applicationId,
-        documentId
-      );
-      const url = URL.createObjectURL(blob);
-      const win = window.open(url, '_blank', 'noopener,noreferrer');
-      if (!win) {
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = filename;
-        link.click();
-      }
-      window.setTimeout(() => URL.revokeObjectURL(url), 60000);
-    } catch (err) {
-      setFeedback({
-        open: true,
-        variant: 'error',
-        title: 'Unable to Open Document',
-        message:
-          err instanceof Error
-            ? err.message
-            : 'Unable to load the uploaded document.',
-      });
-    } finally {
-      setDownloadingDocId(null);
-    }
+    navigate(`/student/applications/${row.id}`);
   };
 
   const handleConfirmCancel = async () => {
@@ -467,312 +403,6 @@ const MyApplicationsPage = () => {
           document.body
         )}
 
-      {/* Application Full Details Modal */}
-      {selectedApp && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <button
-            type="button"
-            aria-label="Close modal"
-            onClick={() => setSelectedApp(null)}
-            className="absolute inset-0 bg-slate-950/45 backdrop-blur-xs"
-          />
-          <div className="relative z-10 flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
-            {/* Sticky Header */}
-            <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-5">
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-semibold text-slate-400">
-                    {selectedApp.referenceCode}
-                  </span>
-                  <StatusBadge
-                    label={getStatusBadgeProps(selectedApp.status).label}
-                    tone={getStatusBadgeProps(selectedApp.status).tone}
-                  />
-                </div>
-                <h2 className="mt-1.5 text-xl font-bold tracking-tight text-slate-900">
-                  {selectedApp.scholarshipTitle}
-                </h2>
-                <p className="mt-0.5 text-sm font-medium text-slate-500">
-                  {selectedApp.providerName}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedApp(null)}
-                aria-label="Close"
-                className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            {/* Scrollable Body */}
-            <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
-              {fullDetails?.scholarshipDescription && (
-                <p className="text-sm leading-relaxed text-slate-600">
-                  {fullDetails.scholarshipDescription}
-                </p>
-              )}
-
-              {/* Grant & Timeline Strip */}
-              <div className="grid grid-cols-2 gap-4 rounded-xl border border-slate-200 bg-slate-50/70 px-5 py-4 sm:grid-cols-5">
-                <div>
-                  <p className="text-xs font-medium text-slate-400">
-                    Monthly Stipend
-                  </p>
-                  <p className="mt-1 text-sm font-bold text-slate-900">
-                    {formatCurrency(
-                      fullDetails?.monthlyAllowance ??
-                        selectedApp.monthlyAllowance
-                    ) ?? '—'}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs font-medium text-slate-400">
-                    Tuition Subsidy
-                  </p>
-                  <p className="mt-1 text-sm font-bold text-slate-900">
-                    {formatCurrency(
-                      fullDetails?.tuitionSubsidy ?? selectedApp.tuitionSubsidy
-                    ) ?? '—'}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs font-medium text-slate-400">
-                    Book Allowance
-                  </p>
-                  <p className="mt-1 text-sm font-bold text-slate-900">
-                    {formatCurrency(fullDetails?.bookAllowance ?? null) ?? '—'}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs font-medium text-slate-400">
-                    Date Applied
-                  </p>
-                  <p className="mt-1 text-sm font-bold text-slate-900">
-                    {formatShortDate(selectedApp.submittedAt)}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs font-medium text-slate-400">Deadline</p>
-                  <p className="mt-1 text-sm font-bold text-slate-900">
-                    {fullDetails?.applicationEnd
-                      ? formatShortDate(fullDetails.applicationEnd)
-                      : 'Open'}
-                  </p>
-                </div>
-              </div>
-
-              {isLoadingDetails ? (
-                <div className="flex h-36 items-center justify-center text-sm text-slate-500">
-                  <span className="inline-flex items-center gap-2">
-                    <LoaderCircle
-                      size={16}
-                      className="animate-spin text-slate-500"
-                    />
-                    Loading application details...
-                  </span>
-                </div>
-              ) : (
-                fullDetails && (
-                  <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
-                    {/* Left Column: Academic / TOR Verification + Feedback */}
-                    <div className="space-y-4 md:col-span-5">
-                      <div className="rounded-xl border border-slate-200 bg-white p-4">
-                        <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                          TOR &amp; Academic Details
-                        </p>
-                        <dl className="mt-3 divide-y divide-slate-100 text-xs">
-                          <div className="flex items-center justify-between gap-3 py-2">
-                            <dt className="text-slate-500">Applicant Name</dt>
-                            <dd className="text-right font-semibold text-slate-900">
-                              {fullDetails.extractedName || '—'}
-                            </dd>
-                          </div>
-                          <div className="flex items-center justify-between gap-3 py-2">
-                            <dt className="text-slate-500">Extracted GWA</dt>
-                            <dd className="text-right font-semibold text-slate-900">
-                              {fullDetails.extractedGwa !== null &&
-                              fullDetails.extractedGwa !== undefined
-                                ? fullDetails.extractedGwa.toFixed(2)
-                                : '—'}
-                              {fullDetails.studentGwa !== null &&
-                                fullDetails.studentGwa !== undefined && (
-                                  <span className="ml-1 font-normal text-slate-400">
-                                    (Profile:{' '}
-                                    {fullDetails.studentGwa.toFixed(2)})
-                                  </span>
-                                )}
-                            </dd>
-                          </div>
-                          <div className="flex items-center justify-between gap-3 py-2">
-                            <dt className="text-slate-500">TOR Check</dt>
-                            <dd className="text-right font-semibold text-slate-900">
-                              {selectedApp.matchPriority === 'FULL_MATCH'
-                                ? 'Full Match'
-                                : 'Needs Review'}
-                            </dd>
-                          </div>
-                          <div className="flex items-center justify-between gap-3 py-2">
-                            <dt className="text-slate-500">Year Level</dt>
-                            <dd className="text-right font-semibold text-slate-900">
-                              {fullDetails.extractedYearLevel || '—'}
-                            </dd>
-                          </div>
-                          <div className="flex items-center justify-between gap-3 py-2">
-                            <dt className="text-slate-500">School</dt>
-                            <dd className="max-w-[60%] truncate text-right font-semibold text-slate-900">
-                              {fullDetails.extractedSchool || '—'}
-                            </dd>
-                          </div>
-                          <div className="flex items-center justify-between gap-3 pt-2">
-                            <dt className="text-slate-500">Course</dt>
-                            <dd className="max-w-[60%] truncate text-right font-semibold text-slate-900">
-                              {fullDetails.extractedCourse || '—'}
-                            </dd>
-                          </div>
-                        </dl>
-
-                        {fullDetails.gwaCheckNotes && (
-                          <p className="mt-3 border-t border-slate-100 pt-2.5 text-xs leading-relaxed text-slate-500">
-                            {fullDetails.gwaCheckNotes}
-                          </p>
-                        )}
-                      </div>
-
-                      {fullDetails.reviewRemarks && (
-                        <div className="rounded-xl border border-slate-200 bg-white p-4">
-                          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                            Provider Feedback
-                          </p>
-                          <p className="mt-2 text-xs leading-relaxed text-slate-600">
-                            {fullDetails.reviewRemarks}
-                          </p>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Right Column: Documents + Essays */}
-                    <div className="space-y-4 md:col-span-7">
-                      <div className="rounded-xl border border-slate-200 bg-white p-4">
-                        <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                          Submitted Documents ({fullDetails.documents.length})
-                        </p>
-                        {fullDetails.documents.length > 0 ? (
-                          <div className="mt-3 divide-y divide-slate-100">
-                            {fullDetails.documents.map((doc) => (
-                              <div
-                                key={doc.id}
-                                className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
-                              >
-                                <div className="flex min-w-0 items-center gap-2.5">
-                                  <FileText
-                                    size={16}
-                                    className="shrink-0 text-slate-400"
-                                  />
-                                  <div className="min-w-0">
-                                    <p className="truncate text-xs font-semibold text-slate-800">
-                                      {doc.requirementLabel}
-                                    </p>
-                                    <p className="truncate text-[11px] text-slate-400">
-                                      {doc.originalFilename} ·{' '}
-                                      {formatFileSize(doc.fileSizeBytes)}
-                                    </p>
-                                  </div>
-                                </div>
-                                <button
-                                  type="button"
-                                  disabled={downloadingDocId === doc.id}
-                                  onClick={() =>
-                                    void handleOpenDocument(
-                                      fullDetails.id,
-                                      doc.id,
-                                      doc.originalFilename
-                                    )
-                                  }
-                                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50"
-                                >
-                                  {downloadingDocId === doc.id ? (
-                                    <LoaderCircle
-                                      size={13}
-                                      className="animate-spin"
-                                    />
-                                  ) : (
-                                    <Download size={13} />
-                                  )}
-                                  View
-                                </button>
-                              </div>
-                            ))}
-                          </div>
-                        ) : (
-                          <p className="mt-2 text-xs text-slate-400">
-                            No documents attached.
-                          </p>
-                        )}
-                      </div>
-
-                      {fullDetails.essays.length > 0 && (
-                        <div className="rounded-xl border border-slate-200 bg-white p-4">
-                          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                            Essay Responses ({fullDetails.essays.length})
-                          </p>
-                          <div className="mt-3 space-y-3">
-                            {fullDetails.essays.map((essay, idx) => (
-                              <div
-                                key={essay.id}
-                                className="border-b border-slate-100 pb-3 last:border-b-0 last:pb-0"
-                              >
-                                <div className="flex items-start justify-between gap-2">
-                                  <p className="text-xs font-semibold text-slate-800">
-                                    {idx + 1}. {essay.prompt}
-                                  </p>
-                                  <span className="shrink-0 text-[11px] text-slate-400">
-                                    {essay.wordCount}/{essay.maxWords}
-                                  </span>
-                                </div>
-                                <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-slate-600">
-                                  {essay.answerText}
-                                </p>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                )
-              )}
-            </div>
-
-            {/* Sticky Footer */}
-            <div className="flex items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/80 px-6 py-4">
-              <div>
-                {isUnderReviewStatus(selectedApp.status) && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const target = selectedApp;
-                      setSelectedApp(null);
-                      setCancelTarget(target);
-                    }}
-                    className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-rose-600 transition-colors hover:bg-rose-50"
-                  >
-                    Cancel Application
-                  </button>
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedApp(null)}
-                className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
       <ConfirmModal
         open={Boolean(cancelTarget)}
         title="Cancel Application"

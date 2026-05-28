@@ -206,6 +206,14 @@ export interface StudentApplicationDetail {
   submittedAt: string | null;
   reviewedAt: string | null;
   reviewRemarks: string | null;
+  providerNotice: string | null;
+  providerNoticeSentAt: string | null;
+  scholarContactNumber: string | null;
+  scholarContactChannel: string | null;
+  scholarContactNotes: string | null;
+  scholarContactSubmittedAt: string | null;
+  profileContactNo: string | null;
+  studentEmail: string | null;
   studentGwa: number | null;
   extractedGwa: number | null;
   extractedName: string | null;
@@ -273,6 +281,27 @@ export const studentScholarshipApi = {
     ),
   cancelMyApplication: (applicationId: number) =>
     apiClient.patch<void>(`/student/applications/${applicationId}/cancel`),
+  submitContactInfo: (
+    applicationId: number,
+    payload: {
+      contactNumber: string;
+      preferredChannel?: string;
+      notes?: string;
+    }
+  ) =>
+    apiClient.patch<void>(
+      `/student/applications/${applicationId}/contact-info`,
+      payload
+    ),
+  listMessages: (applicationId: number) =>
+    apiClient.get<ApplicationMessageItem[]>(
+      `/student/applications/${applicationId}/messages`
+    ),
+  sendMessage: (applicationId: number, messageText: string) =>
+    apiClient.post<ApplicationMessageItem>(
+      `/student/applications/${applicationId}/messages`,
+      { messageText }
+    ),
   verifyTor: (scholarshipId: number, torFile: File) => {
     const formData = new FormData();
     formData.append('torFile', torFile);
@@ -326,3 +355,151 @@ export const providerScholarshipApi = {
   deleteScholarship: (id: number) =>
     apiClient.delete<void>(`/provider/scholarships/${id}`),
 };
+
+export interface ProviderApplicationStats {
+  totalApplicants: number;
+  underReview: number;
+  approved: number;
+  rejected: number;
+}
+
+export interface ProviderApplicationSummary {
+  id: number;
+  referenceCode: string;
+  scholarshipId: number;
+  scholarshipTitle: string;
+  studentId: number;
+  studentName: string;
+  studentEmail: string;
+  school: string | null;
+  course: string | null;
+  yearLevel: string | null;
+  studentGwa: number | null;
+  extractedGwa: number | null;
+  submittedAt: string | null;
+  status: string;
+  matchPriority: string;
+  gwaCheckStatus: string;
+  gwaCheckNotes: string | null;
+}
+
+export interface ProviderApplicationDetail {
+  id: number;
+  referenceCode: string;
+  scholarshipId: number;
+  scholarshipTitle: string;
+  studentId: number;
+  studentName: string;
+  studentEmail: string;
+  school: string | null;
+  course: string | null;
+  yearLevel: string | null;
+  status: string;
+  submittedAt: string | null;
+  reviewedAt: string | null;
+  reviewRemarks: string | null;
+  providerNotice: string | null;
+  providerNoticeSentAt: string | null;
+  scholarContactNumber: string | null;
+  scholarContactChannel: string | null;
+  scholarContactNotes: string | null;
+  scholarContactSubmittedAt: string | null;
+  profileContactNo: string | null;
+  studentGwa: number | null;
+  extractedGwa: number | null;
+  extractedName: string | null;
+  extractedSchool: string | null;
+  extractedCourse: string | null;
+  extractedYearLevel: string | null;
+  matchPriority: string;
+  gwaCheckStatus: string;
+  gwaCheckNotes: string | null;
+  documents: Array<{
+    id: number;
+    docCategory: string;
+    requirementLabel: string;
+    originalFilename: string;
+    mimeType: string | null;
+    fileSizeBytes: number;
+    uploadedAt: string;
+  }>;
+  essays: Array<{
+    id: number;
+    prompt: string;
+    maxWords: number;
+    answerText: string;
+    wordCount: number;
+  }>;
+}
+
+export const providerApplicationApi = {
+  getStats: () =>
+    apiClient.get<ProviderApplicationStats>('/provider/applications/stats'),
+  listApplications: () =>
+    apiClient.get<ProviderApplicationSummary[]>('/provider/applications'),
+  getApplicationDetails: (applicationId: number) =>
+    apiClient.get<ProviderApplicationDetail>(
+      `/provider/applications/${applicationId}`
+    ),
+  getDocumentBlob: (applicationId: number, documentId: number) =>
+    apiClient.getBlob(
+      `/provider/applications/${applicationId}/documents/${documentId}`
+    ),
+  decideApplication: (
+    applicationId: number,
+    payload: { status: 'APPROVED' | 'REJECTED'; reviewRemarks?: string }
+  ) =>
+    apiClient.patch<ProviderApplicationSummary>(
+      `/provider/applications/${applicationId}/decision`,
+      payload
+    ),
+  listActiveScholars: () =>
+    apiClient.get<ProviderScholarItem[]>('/provider/applications/scholars'),
+  sendScholarNotice: (applicationId: number, message: string) =>
+    apiClient.patch<ProviderScholarItem>(
+      `/provider/applications/${applicationId}/scholar-notice`,
+      { message }
+    ),
+  listMessages: (applicationId: number) =>
+    apiClient.get<ApplicationMessageItem[]>(
+      `/provider/applications/${applicationId}/messages`
+    ),
+  sendMessage: (applicationId: number, messageText: string) =>
+    apiClient.post<ApplicationMessageItem>(
+      `/provider/applications/${applicationId}/messages`,
+      { messageText }
+    ),
+};
+
+export interface ApplicationMessageItem {
+  id: number;
+  senderUserId: number;
+  senderRole: 'STUDENT' | 'PROVIDER' | string;
+  senderName: string;
+  senderAvatarUrl: string | null;
+  messageText: string;
+  createdAt: string;
+}
+
+export interface ProviderScholarItem {
+  id: number;
+  referenceCode: string;
+  scholarshipId: number;
+  scholarshipTitle: string;
+  studentId: number;
+  studentName: string;
+  studentEmail: string;
+  profileContactNo: string | null;
+  school: string | null;
+  course: string | null;
+  yearLevel: string | null;
+  monthlyAllowance: number | null;
+  tuitionSubsidy: number | null;
+  approvedAt: string | null;
+  providerNotice: string | null;
+  providerNoticeSentAt: string | null;
+  scholarContactNumber: string | null;
+  scholarContactChannel: string | null;
+  scholarContactNotes: string | null;
+  scholarContactSubmittedAt: string | null;
+}

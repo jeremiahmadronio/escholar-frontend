@@ -170,9 +170,9 @@ const AdminDashboardPage = () => {
 
   const adminFullName = adminProfile
     ? [adminProfile.firstName, adminProfile.lastName, adminProfile.suffix]
-        .map((part) => part?.trim() ?? '')
-        .filter(Boolean)
-        .join(' ')
+      .map((part) => part?.trim() ?? '')
+      .filter(Boolean)
+      .join(' ')
     : '';
 
   const todayFormatted = new Intl.DateTimeFormat('en-US', {
@@ -220,7 +220,7 @@ const AdminDashboardPage = () => {
         isLoading && !counts
           ? '—'
           : (counts?.archivedAccounts ?? 0) +
-            (counts?.recentlyDeletedAccounts ?? 0),
+          (counts?.recentlyDeletedAccounts ?? 0),
       sublabel: `${counts?.archivedAccounts ?? 0} archived · ${counts?.recentlyDeletedAccounts ?? 0} deleted`,
       icon: Archive,
       highlight: false,
@@ -342,26 +342,23 @@ const AdminDashboardPage = () => {
                 return (
                   <div
                     key={card.label}
-                    className={`flex flex-col justify-between rounded-2xl border p-4 shadow-2xs transition-all ${
-                      card.highlight
+                    className={`flex flex-col justify-between rounded-2xl border p-4 shadow-2xs transition-all ${card.highlight
                         ? 'border-primary bg-primary text-white'
                         : 'border-slate-200/90 bg-white text-slate-900'
-                    }`}
+                      }`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span
-                        className={`text-[11px] font-bold uppercase tracking-wider ${
-                          card.highlight ? 'text-blue-100' : 'text-slate-500'
-                        }`}
+                        className={`text-[11px] font-bold uppercase tracking-wider ${card.highlight ? 'text-blue-100' : 'text-slate-500'
+                          }`}
                       >
                         {card.label}
                       </span>
                       <div
-                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
-                          card.highlight
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${card.highlight
                             ? 'bg-white/15 text-white'
                             : 'bg-blue-50 text-primary'
-                        }`}
+                          }`}
                       >
                         <Icon size={16} />
                       </div>
@@ -371,9 +368,8 @@ const AdminDashboardPage = () => {
                         {card.value}
                       </p>
                       <p
-                        className={`mt-1 truncate text-[11px] ${
-                          card.highlight ? 'text-blue-100' : 'text-slate-400'
-                        }`}
+                        className={`mt-1 truncate text-[11px] ${card.highlight ? 'text-blue-100' : 'text-slate-400'
+                          }`}
                       >
                         {card.sublabel}
                       </p>
@@ -735,11 +731,10 @@ const AdminDashboardPage = () => {
                           />
                         ) : (
                           <div
-                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-xs font-bold ${
-                              isProvider
+                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-xs font-bold ${isProvider
                                 ? 'border-blue-100 bg-blue-50 text-primary'
                                 : 'border-slate-200 bg-slate-100 text-slate-700'
-                            }`}
+                              }`}
                           >
                             {getInitials(displayName)}
                           </div>
