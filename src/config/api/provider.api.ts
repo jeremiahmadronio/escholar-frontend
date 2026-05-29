@@ -1,5 +1,9 @@
 import { apiClient } from './client';
 import type {
+  ProviderScholarshipSummary,
+  ScholarshipResponse,
+} from './scholarship.api';
+import type {
   CreatedProvider,
   PageResponse,
   ProviderCreatePayload,
@@ -97,5 +101,15 @@ export const providerApi = {
     apiClient.patch<ProviderDetail>(
       `${PROVIDERS_ENDPOINT}/${providerId}/restore`,
       { remarks }
+    ),
+
+  getScholarships: (providerId: number) =>
+    apiClient.get<ProviderScholarshipSummary[]>(
+      `${PROVIDERS_ENDPOINT}/${providerId}/scholarships`
+    ),
+
+  getScholarshipDetails: (providerId: number, scholarshipId: number) =>
+    apiClient.get<ScholarshipResponse>(
+      `${PROVIDERS_ENDPOINT}/${providerId}/scholarships/${scholarshipId}`
     ),
 };

@@ -1,17 +1,26 @@
 import { useEffect, useState } from 'react';
 import {
+  Award,
+  CheckCircle2,
   Download,
   Eye,
+  FileText,
   LoaderCircle,
   Lock,
   Pencil,
   Unlock,
+  Users,
+  X,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import DetailInfoCard, {
   type DetailField,
 } from '../../components/ui/DetailInfoCard';
+import DataTable, {
+  type DataTableColumn,
+  type DataTableFilter,
+} from '../../components/ui/DataTable';
 import ImagePreviewModal from '../../components/ui/ImagePreviewModal';
 import FeedbackModal, {
   type FeedbackVariant,
@@ -24,6 +33,10 @@ import DetailTabs, {
 } from '../../components/ui/details/DetailTabs';
 import StatusBadge from '../../components/ui/StatusBadge';
 import { providerApi } from '../../config/api/provider.api';
+import type {
+  ProviderScholarshipSummary,
+  ScholarshipResponse,
+} from '../../config/api/scholarship.api';
 import { API_BASE_URL } from '../../config/constants';
 import EditProviderModal from './components/EditProviderModal';
 import LockProviderModal from './components/LockProviderModal';
@@ -144,6 +157,15 @@ const ProviderDetailsPage = () => {
   const [documentError, setDocumentError] = useState('');
   const [documentPreview, setDocumentPreview] =
     useState<DocumentPreviewFile | null>(null);
+  const [scholarships, setScholarships] = useState<
+    ProviderScholarshipSummary[]
+  >([]);
+  const [selectedScholarship, setSelectedScholarship] =
+    useState<ProviderScholarshipSummary | null>(null);
+  const [scholarshipDetail, setScholarshipDetail] =
+    useState<ScholarshipResponse | null>(null);
+  const [isLoadingScholarshipDetail, setIsLoadingScholarshipDetail] =
+    useState(false);
   const parsedProviderId = Number(providerId);
   const isValidProviderId =
     Number.isSafeInteger(parsedProviderId) && parsedProviderId > 0;
@@ -159,6 +181,17 @@ const ProviderDetailsPage = () => {
     if (!isValidProviderId) return;
 
     let cancelled = false;
+    void providerApi
+      .getScholarships(parsedProviderId)
+      .then((res) => {
+        if (!cancelled && res.data) {
+          setScholarships(res.data);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setScholarships([]);
+      });
+
     void providerApi
       .getById(parsedProviderId)
       .then((response) => {
@@ -612,8 +645,153 @@ const ProviderDetailsPage = () => {
     </DetailInfoCard>
   );
 
+  const handleOpenScholarshipDetails = (row: ProviderScholarshipSummary) => {
+    setSelectedScholarship(row);
+    setScholarshipDetail(null);
+    setIsLoadingScholarshipDetail(true);
+    void providerApi
+      .getScholarshipDetails(parsedProviderId, row.id)
+      .then((res) => {
+        if (res.data) setScholarshipDetail(res.data);
+      })
+      .catch(() => {})
+      .finally(() => setIsLoadingScholarshipDetail(false));
+  };
+
+  const scholarshipFilters: DataTableFilter<ProviderScholarshipSummary>[] = [
+    { key: 'ALL', label: 'All' },
+    {
+      key: 'PUBLISHED',
+      label: 'Published',
+      predicate: (r) => r.status.toUpperCase() === 'PUBLISHED',
+    },
+    {
+      key: 'DRAFT',
+      label: 'Draft',
+      predicate: (r) => r.status.toUpperCase() === 'DRAFT',
+    },
+    {
+      key: 'CLOSED',
+      label: 'Closed',
+      predicate: (r) => r.status.toUpperCase() === 'CLOSED',
+    },
+  ];
+
+  const scholarshipColumns: DataTableColumn<ProviderScholarshipSummary>[] = [
+    {
+      key: 'program',
+      header: 'Program',
+      className: 'min-w-[240px]',
+      render: (row) => (
+        <div className="min-w-0 py-1">
+          <button
+            type="button"
+            onClick={() => handleOpenScholarshipDetails(row)}
+            className="block truncate text-left text-sm font-semibold text-slate-900 transition-colors hover:text-primary"
+          >
+            {row.title}
+          </button>
+          <p className="mt-0.5 truncate text-xs text-slate-500">
+            {row.yearLevel === 'ANY' ? 'All Levels' : row.yearLevel}
+            {row.targetCourses.length > 0
+              ? ` · ${row.targetCourses.length} course(s)`
+              : ' · All Courses'}
+          </p>
+        </div>
+      ),
+    },
+    {
+      key: 'slots',
+      header: 'Slots',
+      render: (row) => (
+        <span className="text-sm tabular-nums text-slate-700">
+          <span className="font-semibold text-slate-900">
+            {row.filledSlots}
+          </span>
+          <span className="text-slate-400">
+            /{row.slotsAvailable ?? '—'}
+          </span>
+        </span>
+      ),
+    },
+    {
+      key: 'applicants',
+      header: 'Applicants',
+      render: (row) => (
+        <span className="inline-flex items-center gap-1.5 text-sm font-semibold tabular-nums text-slate-800">
+          <Users size={15} className="text-slate-400" />
+          {row.applicantCount}
+        </span>
+      ),
+    },
+    {
+      key: 'deadline',
+      header: 'Deadline',
+      render: (row) => (
+        <span className="text-sm text-slate-600">
+          {row.applicationEnd ? formatDate(row.applicationEnd) : 'Open'}
+        </span>
+      ),
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      render: (row) => {
+        const upper = row.status.toUpperCase();
+        const tone =
+          upper === 'PUBLISHED'
+            ? 'success'
+            : upper === 'CLOSED'
+              ? 'danger'
+              : 'neutral';
+        const label =
+          upper === 'PUBLISHED'
+            ? 'Published'
+            : upper === 'CLOSED'
+              ? 'Closed'
+              : 'Draft';
+        return <StatusBadge label={label} tone={tone} />;
+      },
+    },
+    {
+      key: 'actions',
+      header: 'Actions',
+      align: 'right',
+      render: (row) => (
+        <button
+          type="button"
+          onClick={() => handleOpenScholarshipDetails(row)}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 hover:text-primary"
+        >
+          <Eye size={13} />
+          View Details
+        </button>
+      ),
+    },
+  ];
+
+  const scholarshipsContent = (
+    <DataTable
+      data={scholarships}
+      columns={scholarshipColumns}
+      rowKey={(row) => row.id}
+      filters={scholarshipFilters}
+      filterVariant="tabs"
+      showFilterCount
+      searchPlaceholder="Search scholarship title..."
+      searchFilter={(row, q) => row.title.toLowerCase().includes(q)}
+      pageSize={6}
+      emptyMessage="This provider has not created any scholarship programs yet."
+    />
+  );
+
   const tabs: DetailTab[] = [
     { id: 'overview', label: 'Overview', content: overviewContent },
+    {
+      id: 'scholarships',
+      label: `Scholarships (${scholarships.length})`,
+      content: scholarshipsContent,
+    },
     {
       id: 'documents',
       label: `Documents (${provider.documents.length})`,
@@ -771,6 +949,267 @@ const ProviderDetailsPage = () => {
                   </a>
                 </div>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Read-Only Scholarship Details Modal */}
+      {selectedScholarship && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px]"
+          onClick={() => {
+            setSelectedScholarship(null);
+            setScholarshipDetail(null);
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+          >
+            {/* Header */}
+            <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-5">
+              <div className="flex min-w-0 items-center gap-3.5">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-blue-50 text-primary">
+                  <Award size={20} />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="truncate text-lg font-bold tracking-tight text-slate-900">
+                      {selectedScholarship.title}
+                    </h2>
+                    <StatusBadge
+                      label={
+                        selectedScholarship.status.toUpperCase() === 'PUBLISHED'
+                          ? 'Published'
+                          : selectedScholarship.status.toUpperCase() === 'CLOSED'
+                            ? 'Closed'
+                            : 'Draft'
+                      }
+                      tone={
+                        selectedScholarship.status.toUpperCase() === 'PUBLISHED'
+                          ? 'success'
+                          : selectedScholarship.status.toUpperCase() === 'CLOSED'
+                            ? 'danger'
+                            : 'neutral'
+                      }
+                    />
+                  </div>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    {selectedScholarship.yearLevel === 'ANY'
+                      ? 'All Year Levels'
+                      : selectedScholarship.yearLevel}{' '}
+                    · Nationwide · {selectedScholarship.filledSlots}/
+                    {selectedScholarship.slotsAvailable ?? '—'} slots ·{' '}
+                    {selectedScholarship.applicantCount} applicants
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedScholarship(null);
+                  setScholarshipDetail(null);
+                }}
+                className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {/* Body */}
+            <div className="flex-1 overflow-y-auto bg-white px-6 py-5">
+              {isLoadingScholarshipDetail ? (
+                <div className="flex items-center justify-center py-14 text-sm text-slate-500">
+                  <LoaderCircle size={17} className="mr-2 animate-spin text-primary" />
+                  Loading scholarship details...
+                </div>
+              ) : scholarshipDetail ? (
+                <div className="divide-y divide-slate-100">
+                  {/* Benefits & Schedule */}
+                  <section className="pb-5">
+                    <h3 className="mb-3.5 text-xs font-bold uppercase tracking-wider text-slate-400">
+                      Benefits &amp; Schedule
+                    </h3>
+                    <dl className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
+                      <div>
+                        <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                          Monthly Allowance
+                        </dt>
+                        <dd className="mt-1 text-sm font-bold text-primary">
+                          {scholarshipDetail.monthlyAllowance !== null
+                            ? `₱${scholarshipDetail.monthlyAllowance.toLocaleString()}`
+                            : '—'}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                          Tuition Subsidy
+                        </dt>
+                        <dd className="mt-1 text-sm font-semibold text-slate-900">
+                          {scholarshipDetail.tuitionSubsidy !== null
+                            ? `₱${scholarshipDetail.tuitionSubsidy.toLocaleString()}`
+                            : '—'}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                          Book Allowance
+                        </dt>
+                        <dd className="mt-1 text-sm font-semibold text-slate-900">
+                          {scholarshipDetail.bookAllowance !== null
+                            ? `₱${scholarshipDetail.bookAllowance.toLocaleString()}`
+                            : '—'}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                          Application Period
+                        </dt>
+                        <dd className="mt-1 text-sm font-semibold text-slate-900">
+                          {scholarshipDetail.applicationStart
+                            ? formatDate(scholarshipDetail.applicationStart)
+                            : 'Immediate'}{' '}
+                          –{' '}
+                          {scholarshipDetail.applicationEnd
+                            ? formatDate(scholarshipDetail.applicationEnd)
+                            : 'Open'}
+                        </dd>
+                      </div>
+                    </dl>
+                  </section>
+
+                  {/* Eligibility Criteria */}
+                  <section className="py-5">
+                    <h3 className="mb-3.5 text-xs font-bold uppercase tracking-wider text-slate-400">
+                      Eligibility Criteria
+                    </h3>
+                    <dl className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
+                      <div>
+                        <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                          Minimum GWA
+                        </dt>
+                        <dd className="mt-1 text-sm font-semibold text-slate-900">
+                          {scholarshipDetail.enforceMinGwa
+                            ? `Enforced (${scholarshipDetail.minGwa?.toFixed(2) ?? '—'})`
+                            : 'Not enforced'}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                          Max Household Income
+                        </dt>
+                        <dd className="mt-1 text-sm font-semibold text-slate-900">
+                          {scholarshipDetail.maxHouseholdIncome !== null
+                            ? `₱${scholarshipDetail.maxHouseholdIncome.toLocaleString()}`
+                            : 'No limit'}
+                        </dd>
+                      </div>
+                      <div className="sm:col-span-2">
+                        <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                          Target Courses
+                        </dt>
+                        <dd className="mt-1 text-sm font-semibold text-slate-900">
+                          {scholarshipDetail.targetCourses.length > 0
+                            ? scholarshipDetail.targetCourses.join(', ')
+                            : 'All Accredited Programs'}
+                        </dd>
+                      </div>
+                    </dl>
+                  </section>
+
+                  {/* Program Description */}
+                  {scholarshipDetail.description && (
+                    <section className="py-5">
+                      <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+                        Program Description
+                      </h3>
+                      <p className="whitespace-pre-line text-sm leading-relaxed text-slate-700">
+                        {scholarshipDetail.description}
+                      </p>
+                    </section>
+                  )}
+
+                  {/* Requirements & Essay Prompts */}
+                  <section className="grid grid-cols-1 gap-6 pt-5 sm:grid-cols-2">
+                    <div>
+                      <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-400">
+                        Requirements ({scholarshipDetail.requirements.length})
+                      </h3>
+                      {scholarshipDetail.requirements.length === 0 ? (
+                        <p className="text-sm text-slate-400">
+                          No extra requirements.
+                        </p>
+                      ) : (
+                        <ul className="space-y-2">
+                          {scholarshipDetail.requirements.map((req) => (
+                            <li
+                              key={req.id}
+                              className="flex items-center gap-2 text-sm text-slate-700"
+                            >
+                              <CheckCircle2
+                                size={15}
+                                className="shrink-0 text-emerald-600"
+                              />
+                              <span>{req.label}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+
+                    <div>
+                      <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-400">
+                        Essay Prompts ({scholarshipDetail.essayPrompts.length})
+                      </h3>
+                      {scholarshipDetail.essayPrompts.length === 0 ? (
+                        <p className="text-sm text-slate-400">
+                          No essay prompts.
+                        </p>
+                      ) : (
+                        <ol className="space-y-2">
+                          {scholarshipDetail.essayPrompts.map((p, idx) => (
+                            <li
+                              key={p.id}
+                              className="flex items-start gap-2 text-sm text-slate-700"
+                            >
+                              <FileText
+                                size={15}
+                                className="mt-0.5 shrink-0 text-primary"
+                              />
+                              <span>
+                                <span className="font-semibold text-slate-900">
+                                  {idx + 1}.
+                                </span>{' '}
+                                {p.prompt}
+                              </span>
+                            </li>
+                          ))}
+                        </ol>
+                      )}
+                    </div>
+                  </section>
+                </div>
+              ) : (
+                <p className="py-10 text-center text-sm text-slate-400">
+                  Unable to load scholarship details.
+                </p>
+              )}
+            </div>
+
+            <div className="flex justify-end border-t border-slate-100 bg-white px-6 py-3.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedScholarship(null);
+                  setScholarshipDetail(null);
+                }}
+                className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100"
+              >
+                Close
+              </button>
             </div>
           </div>
         </div>
