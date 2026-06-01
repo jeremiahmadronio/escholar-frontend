@@ -32,6 +32,7 @@ import DetailTabs, {
   type DetailTab,
 } from '../../components/ui/details/DetailTabs';
 import StatusBadge from '../../components/ui/StatusBadge';
+import type { AuditLogSummaryItem } from '../../config/api/auditLog.api';
 import { providerApi } from '../../config/api/provider.api';
 import type {
   ProviderScholarshipSummary,
@@ -166,6 +167,7 @@ const ProviderDetailsPage = () => {
     useState<ScholarshipResponse | null>(null);
   const [isLoadingScholarshipDetail, setIsLoadingScholarshipDetail] =
     useState(false);
+  const [activityLogs, setActivityLogs] = useState<AuditLogSummaryItem[]>([]);
   const parsedProviderId = Number(providerId);
   const isValidProviderId =
     Number.isSafeInteger(parsedProviderId) && parsedProviderId > 0;
@@ -190,6 +192,17 @@ const ProviderDetailsPage = () => {
       })
       .catch(() => {
         if (!cancelled) setScholarships([]);
+      });
+
+    void providerApi
+      .getActivity(parsedProviderId)
+      .then((res) => {
+        if (!cancelled && res.data) {
+          setActivityLogs(res.data);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setActivityLogs([]);
       });
 
     void providerApi
@@ -632,17 +645,84 @@ const ProviderDetailsPage = () => {
     </div>
   );
 
+  const formatActionLabel = (action: string) =>
+    action
+      .toLowerCase()
+      .split('_')
+      .map((w) => (w ? w[0].toUpperCase() + w.slice(1) : ''))
+      .join(' ');
+
+  const activityColumns: DataTableColumn<AuditLogSummaryItem>[] = [
+    {
+      key: 'action',
+      header: 'Action',
+      render: (row) => (
+        <div>
+          <p className="text-sm font-semibold text-slate-900">
+            {formatActionLabel(row.action)}
+          </p>
+          <p className="mt-0.5 text-xs text-slate-500">
+            {row.entityType}
+            {row.entityId !== null ? ` #${row.entityId}` : ''}
+          </p>
+        </div>
+      ),
+    },
+    {
+      key: 'performedBy',
+      header: 'Performed By',
+      render: (row) => (
+        <div>
+          <p className="text-sm font-medium text-slate-800">
+            {row.performedBy}
+          </p>
+          {row.performedByEmail && (
+            <p className="mt-0.5 text-xs text-slate-400">
+              {row.performedByEmail}
+            </p>
+          )}
+        </div>
+      ),
+    },
+    {
+      key: 'remarks',
+      header: 'Remarks',
+      render: (row) => (
+        <span className="text-sm text-slate-600">{row.remarks || '—'}</span>
+      ),
+    },
+    {
+      key: 'createdAt',
+      header: 'Timestamp',
+      align: 'right',
+      render: (row) => (
+        <span className="text-xs text-slate-500">
+          {new Date(row.createdAt).toLocaleString('en-US', {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit',
+          })}
+        </span>
+      ),
+    },
+  ];
+
   const activityContent = (
-    <DetailInfoCard title="Activity" fields={[]}>
-      <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center">
-        <p className="text-base font-semibold text-slate-700">
-          No activity to show yet
-        </p>
-        <p className="mt-1 text-sm text-slate-500">
-          Provider account activity will appear here when available.
-        </p>
-      </div>
-    </DetailInfoCard>
+    <DataTable
+      data={activityLogs}
+      columns={activityColumns}
+      rowKey={(row) => row.id}
+      searchPlaceholder="Search action or remarks..."
+      searchFilter={(row, q) =>
+        row.action.toLowerCase().includes(q) ||
+        row.performedBy.toLowerCase().includes(q) ||
+        (row.remarks?.toLowerCase().includes(q) ?? false)
+      }
+      pageSize={8}
+      emptyMessage="No audit log activity recorded for this provider yet."
+    />
   );
 
   const handleOpenScholarshipDetails = (row: ProviderScholarshipSummary) => {
@@ -797,7 +877,11 @@ const ProviderDetailsPage = () => {
       label: `Documents (${provider.documents.length})`,
       content: documentsContent,
     },
-    { id: 'activity', label: 'Activity', content: activityContent },
+    {
+      id: 'activity',
+      label: `Activity (${activityLogs.length})`,
+      content: activityContent,
+    },
   ];
   const statusActionLabel =
     provider.accountStatus === 'ACTIVE'

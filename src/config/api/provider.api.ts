@@ -1,4 +1,5 @@
 import { apiClient } from './client';
+import type { AuditLogSummaryItem } from './auditLog.api';
 import type {
   ProviderScholarshipSummary,
   ScholarshipResponse,
@@ -111,5 +112,10 @@ export const providerApi = {
   getScholarshipDetails: (providerId: number, scholarshipId: number) =>
     apiClient.get<ScholarshipResponse>(
       `${PROVIDERS_ENDPOINT}/${providerId}/scholarships/${scholarshipId}`
+    ),
+
+  getActivity: (providerId: number) =>
+    apiClient.get<AuditLogSummaryItem[]>(
+      `${PROVIDERS_ENDPOINT}/${providerId}/activity`
     ),
 };
