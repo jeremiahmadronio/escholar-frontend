@@ -6,10 +6,10 @@ import {
   BookOpen,
   Building2,
   FileText,
+  GraduationCap,
   History,
   LayoutDashboard,
   PlusCircle,
-  RefreshCw,
   Search,
   Users,
 } from 'lucide-react';
@@ -123,7 +123,7 @@ export const ROLE_PORTAL_CONFIG: Record<Role, RolePortalConfig> = {
         ],
       },
       {
-        title: 'Operations & Audit',
+        title: 'Scholar Management',
         items: [
           {
             label: 'Applicant Pipeline',
@@ -133,7 +133,7 @@ export const ROLE_PORTAL_CONFIG: Record<Role, RolePortalConfig> = {
           {
             label: 'Active Scholars',
             path: '/provider/scholars',
-            icon: RefreshCw,
+            icon: GraduationCap,
           },
         ],
       },
@@ -151,13 +151,18 @@ export const ROLE_PORTAL_CONFIG: Record<Role, RolePortalConfig> = {
     },
     sections: [
       {
-        title: 'Administration',
+        title: 'Overview',
         items: [
           {
             label: 'Dashboard',
             path: '/admin/dashboard',
             icon: LayoutDashboard,
           },
+        ],
+      },
+      {
+        title: 'Account Management',
+        items: [
           {
             label: 'Provider Accounts',
             path: '/admin/providers',
@@ -173,6 +178,11 @@ export const ROLE_PORTAL_CONFIG: Record<Role, RolePortalConfig> = {
             path: '/admin/archive',
             icon: Archive,
           },
+        ],
+      },
+      {
+        title: 'Reports & Audit',
+        items: [
           {
             label: 'Reports',
             path: '/admin/reports',
