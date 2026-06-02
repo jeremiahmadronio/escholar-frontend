@@ -4,6 +4,10 @@ import { useNavigate, useParams } from 'react-router-dom';
 import DetailInfoCard, {
   type DetailField,
 } from '../../components/ui/DetailInfoCard';
+import DataTable, {
+  type DataTableColumn,
+  type DataTableFilter,
+} from '../../components/ui/DataTable';
 import FeedbackModal, {
   type FeedbackVariant,
 } from '../../components/ui/FeedbackModal';
@@ -15,6 +19,8 @@ import DetailTabs, {
   type DetailTab,
 } from '../../components/ui/details/DetailTabs';
 import StatusBadge from '../../components/ui/StatusBadge';
+import type { AuditLogSummaryItem } from '../../config/api/auditLog.api';
+import type { StudentApplicationSummary } from '../../config/api/scholarship.api';
 import { studentApi, type StudentDetail } from '../../config/api/student.api';
 import LockProviderModal from './components/LockProviderModal';
 
@@ -91,6 +97,10 @@ const StudentDetailsPage = () => {
     title: string;
     message: string;
   } | null>(null);
+  const [scholarships, setScholarships] = useState<StudentApplicationSummary[]>(
+    []
+  );
+  const [activityLogs, setActivityLogs] = useState<AuditLogSummaryItem[]>([]);
 
   const parsedStudentId = Number(studentId);
   const isValidStudentId =
@@ -107,6 +117,28 @@ const StudentDetailsPage = () => {
     if (!isValidStudentId) return;
 
     let cancelled = false;
+    void studentApi
+      .getScholarships(parsedStudentId)
+      .then((res) => {
+        if (!cancelled && res.data) {
+          setScholarships(res.data);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setScholarships([]);
+      });
+
+    void studentApi
+      .getActivity(parsedStudentId)
+      .then((res) => {
+        if (!cancelled && res.data) {
+          setActivityLogs(res.data);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setActivityLogs([]);
+      });
+
     void studentApi
       .getById(parsedStudentId)
       .then((response) => {
@@ -314,22 +346,218 @@ const StudentDetailsPage = () => {
     </div>
   );
 
+  const formatActionLabel = (action: string) =>
+    action
+      .toLowerCase()
+      .split('_')
+      .map((w) => (w ? w[0].toUpperCase() + w.slice(1) : ''))
+      .join(' ');
+
+  const activityColumns: DataTableColumn<AuditLogSummaryItem>[] = [
+    {
+      key: 'action',
+      header: 'Action',
+      render: (row) => (
+        <div>
+          <p className="text-sm font-semibold text-slate-900">
+            {formatActionLabel(row.action)}
+          </p>
+          <p className="mt-0.5 text-xs text-slate-500">
+            {row.entityType}
+            {row.entityId !== null ? ` #${row.entityId}` : ''}
+          </p>
+        </div>
+      ),
+    },
+    {
+      key: 'performedBy',
+      header: 'Performed By',
+      render: (row) => (
+        <div>
+          <p className="text-sm font-medium text-slate-800">
+            {row.performedBy}
+          </p>
+          {row.performedByEmail && (
+            <p className="mt-0.5 text-xs text-slate-400">
+              {row.performedByEmail}
+            </p>
+          )}
+        </div>
+      ),
+    },
+    {
+      key: 'remarks',
+      header: 'Remarks',
+      render: (row) => (
+        <span className="text-sm text-slate-600">{row.remarks || '—'}</span>
+      ),
+    },
+    {
+      key: 'createdAt',
+      header: 'Timestamp',
+      align: 'right',
+      render: (row) => (
+        <span className="text-xs text-slate-500">
+          {new Date(row.createdAt).toLocaleString('en-US', {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit',
+          })}
+        </span>
+      ),
+    },
+  ];
+
   const activityContent = (
-    <DetailInfoCard title="Activity" fields={[]}>
-      <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center">
-        <p className="text-base font-semibold text-slate-700">
-          No activity to show yet
-        </p>
-        <p className="mt-1 text-sm text-slate-500">
-          Student account activity will appear here when available.
-        </p>
-      </div>
-    </DetailInfoCard>
+    <DataTable
+      data={activityLogs}
+      columns={activityColumns}
+      rowKey={(row) => row.id}
+      searchPlaceholder="Search action or remarks..."
+      searchFilter={(row, q) =>
+        row.action.toLowerCase().includes(q) ||
+        row.performedBy.toLowerCase().includes(q) ||
+        (row.remarks?.toLowerCase().includes(q) ?? false)
+      }
+      pageSize={8}
+      emptyMessage="No audit log activity recorded for this student yet."
+    />
+  );
+
+  const scholarshipFilters: DataTableFilter<StudentApplicationSummary>[] = [
+    { key: 'ALL', label: 'All' },
+    {
+      key: 'APPROVED',
+      label: 'Active / Approved',
+      predicate: (r) => r.status.toUpperCase() === 'APPROVED',
+    },
+    {
+      key: 'UNDER_REVIEW',
+      label: 'Under Review',
+      predicate: (r) => {
+        const st = r.status.toUpperCase();
+        return (
+          st !== 'APPROVED' &&
+          st !== 'REJECTED' &&
+          st !== 'CLOSED' &&
+          st !== 'CANCELLED'
+        );
+      },
+    },
+    {
+      key: 'REJECTED',
+      label: 'Rejected / Cancelled',
+      predicate: (r) => {
+        const st = r.status.toUpperCase();
+        return st === 'REJECTED' || st === 'CLOSED' || st === 'CANCELLED';
+      },
+    },
+  ];
+
+  const scholarshipColumns: DataTableColumn<StudentApplicationSummary>[] = [
+    {
+      key: 'program',
+      header: 'Scholarship Program',
+      render: (row) => (
+        <div>
+          <p className="text-sm font-semibold text-slate-900">
+            {row.scholarshipTitle}
+          </p>
+          <p className="mt-0.5 text-xs text-slate-400">{row.referenceCode}</p>
+        </div>
+      ),
+    },
+    {
+      key: 'provider',
+      header: 'Provider Agency',
+      render: (row) => (
+        <span className="text-sm font-medium text-slate-700">
+          {row.providerName}
+        </span>
+      ),
+    },
+    {
+      key: 'grant',
+      header: 'Grant Benefit',
+      render: (row) => {
+        if (row.monthlyAllowance !== null && row.monthlyAllowance !== undefined) {
+          return (
+            <span className="text-sm font-bold text-primary">
+              ₱{row.monthlyAllowance.toLocaleString()} / mo
+            </span>
+          );
+        }
+        if (row.tuitionSubsidy !== null && row.tuitionSubsidy !== undefined) {
+          return (
+            <span className="text-sm font-bold text-primary">
+              ₱{row.tuitionSubsidy.toLocaleString()} / sem
+            </span>
+          );
+        }
+        return <span className="text-sm text-slate-400">—</span>;
+      },
+    },
+    {
+      key: 'submittedAt',
+      header: 'Date Applied',
+      render: (row) => (
+        <span className="text-sm text-slate-600">
+          {formatDate(row.submittedAt)}
+        </span>
+      ),
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      align: 'right',
+      render: (row) => {
+        const upper = row.status.toUpperCase();
+        const badge =
+          upper === 'APPROVED'
+            ? { label: 'Approved', tone: 'success' as const }
+            : upper === 'CANCELLED'
+              ? { label: 'Cancelled', tone: 'danger' as const }
+              : upper === 'REJECTED' || upper === 'CLOSED'
+                ? { label: 'Rejected', tone: 'danger' as const }
+                : { label: 'Under Review', tone: 'warning' as const };
+        return <StatusBadge label={badge.label} tone={badge.tone} />;
+      },
+    },
+  ];
+
+  const scholarshipsContent = (
+    <DataTable
+      data={scholarships}
+      columns={scholarshipColumns}
+      rowKey={(row) => row.id}
+      filters={scholarshipFilters}
+      filterVariant="tabs"
+      showFilterCount
+      searchPlaceholder="Search scholarship or provider..."
+      searchFilter={(row, q) =>
+        row.scholarshipTitle.toLowerCase().includes(q) ||
+        row.providerName.toLowerCase().includes(q) ||
+        row.referenceCode.toLowerCase().includes(q)
+      }
+      pageSize={6}
+      emptyMessage="This student has no scholarship applications yet."
+    />
   );
 
   const tabs: DetailTab[] = [
     { id: 'overview', label: 'Overview', content: overviewContent },
-    { id: 'activity', label: 'Activity', content: activityContent },
+    {
+      id: 'scholarships',
+      label: `Scholarships (${scholarships.length})`,
+      content: scholarshipsContent,
+    },
+    {
+      id: 'activity',
+      label: `Activity (${activityLogs.length})`,
+      content: activityContent,
+    },
   ];
 
   const statusActionLabel =

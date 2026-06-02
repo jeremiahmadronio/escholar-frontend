@@ -1,4 +1,6 @@
 import { apiClient } from './client';
+import type { AuditLogSummaryItem } from './auditLog.api';
+import type { StudentApplicationSummary } from './scholarship.api';
 import type { PageResponse } from '../../features/admin/providers/provider.types';
 
 export interface StudentSummaryItem {
@@ -81,6 +83,16 @@ export const studentApi = {
 
   getById: (studentId: number) =>
     apiClient.get<StudentDetail>(`${ADMIN_STUDENTS_ENDPOINT}/${studentId}`),
+
+  getScholarships: (studentId: number) =>
+    apiClient.get<StudentApplicationSummary[]>(
+      `${ADMIN_STUDENTS_ENDPOINT}/${studentId}/scholarships`
+    ),
+
+  getActivity: (studentId: number) =>
+    apiClient.get<AuditLogSummaryItem[]>(
+      `${ADMIN_STUDENTS_ENDPOINT}/${studentId}/activity`
+    ),
 
   lock: (studentId: number, payload?: { lockUntil?: string; remarks?: string }) =>
     apiClient.patch(`${ADMIN_STUDENTS_ENDPOINT}/${studentId}/lock`, payload ?? {}),
