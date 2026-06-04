@@ -1,3 +1,4 @@
+/** Supported provider organization categories for forms and filters. */
 export const ORGANIZATION_TYPES = [
   { value: 'NATIONAL_AGENCY', label: 'National agency' },
   { value: 'LGU', label: 'Local government unit' },
@@ -130,15 +131,7 @@ export interface ProviderDetail {
   documents: ProviderDocumentDetail[];
 }
 
-export interface PageResponse<T> {
-  content: T[];
-  number: number;
-  size: number;
-  totalElements: number;
-  totalPages: number;
-  first: boolean;
-  last: boolean;
-}
+export type { PageResponse } from '../../../types';
 
 export const EMPTY_PROVIDER_FORM: ProviderForm = {
   email: '',

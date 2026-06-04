@@ -12,6 +12,7 @@ interface DetailInfoCardProps {
   columns?: 1 | 2 | 3;
 }
 
+/** Card that renders labeled key-value fields in a responsive grid. */
 const DetailInfoCard = ({
   title,
   fields,

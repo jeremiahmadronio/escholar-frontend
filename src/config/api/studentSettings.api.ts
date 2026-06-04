@@ -33,13 +33,18 @@ export interface ChangeStudentPasswordPayload {
   confirmPassword: string;
 }
 
+const STUDENT_SETTINGS_ENDPOINT = '/student/settings';
+
+/** API calls for managing the signed-in student's profile, photo, and password. */
 export const studentSettingsApi = {
   getProfile: () =>
-    apiClient.get<StudentSettingsProfileData>('/student/settings/profile'),
+    apiClient.get<StudentSettingsProfileData>(
+      `${STUDENT_SETTINGS_ENDPOINT}/profile`
+    ),
 
   updateProfile: (payload: UpdateStudentSettingsProfilePayload) =>
     apiClient.put<StudentSettingsProfileData>(
-      '/student/settings/profile',
+      `${STUDENT_SETTINGS_ENDPOINT}/profile`,
       payload
     ),
 
@@ -47,11 +52,11 @@ export const studentSettingsApi = {
     const formData = new FormData();
     formData.append('file', file);
     return apiClient.postFormData<StudentSettingsProfileData>(
-      '/student/settings/photo',
+      `${STUDENT_SETTINGS_ENDPOINT}/photo`,
       formData
     );
   },
 
   changePassword: (payload: ChangeStudentPasswordPayload) =>
-    apiClient.patch<void>('/student/settings/password', payload),
+    apiClient.patch<void>(`${STUDENT_SETTINGS_ENDPOINT}/password`, payload),
 };

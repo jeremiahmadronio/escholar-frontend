@@ -26,6 +26,7 @@ export interface AdminReportsOverview {
 
 const ADMIN_REPORTS_ENDPOINT = '/admin/reports';
 
+/** API calls for admin registration and user growth reports. */
 export const reportsApi = {
   getOverview: (params?: { startDate?: string; endDate?: string }) => {
     const query = new URLSearchParams();

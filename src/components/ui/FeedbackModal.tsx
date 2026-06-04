@@ -18,6 +18,7 @@ const MARK_STYLES: Record<FeedbackVariant, string> = {
   error: 'bg-rose-500 shadow-rose-600/25',
 };
 
+/** Success or error notification modal with keyboard Escape support. */
 const FeedbackModal = ({
   open,
   variant,

@@ -72,6 +72,7 @@ const getStatusBadgeProps = (
   }
 };
 
+/** Student dashboard showing application KPIs, top matched scholarships, and recent submissions. */
 const StudentDashboardPage = () => {
   const navigate = useNavigate();
 

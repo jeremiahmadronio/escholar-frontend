@@ -22,6 +22,7 @@ const USER_STORAGE_KEY = 'escholar_auth_user';
 
 export const AuthContext = createContext<AuthContextValue | null>(null);
 
+/** Returns the default dashboard route for a given user role. */
 export function getRoleHomePath(role: Role): string {
   switch (role) {
     case 'ADMIN':
@@ -45,6 +46,7 @@ function loadStoredUser(): AuthUser | null {
   }
 }
 
+/** Provides authentication state, session persistence, and logout actions to the app. */
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<AuthUser | null>(loadStoredUser);
 

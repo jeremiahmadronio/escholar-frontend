@@ -22,6 +22,7 @@ export const formControlClass =
 export const formControlErrorClass =
   'border-red-400 focus:border-red-500 focus:ring-red-100';
 
+/** Labeled form field wrapper with optional required indicator and inline error message. */
 export function FormField({
   id,
   label,

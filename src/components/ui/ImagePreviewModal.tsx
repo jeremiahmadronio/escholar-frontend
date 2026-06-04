@@ -9,6 +9,7 @@ interface ImagePreviewModalProps {
   onClose: () => void;
 }
 
+/** Full-screen lightbox modal rendered in a portal for previewing images. */
 const ImagePreviewModal = ({
   open,
   src,

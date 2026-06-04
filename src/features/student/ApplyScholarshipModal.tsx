@@ -43,6 +43,7 @@ const formatFileSize = (bytes: number): string => {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 };
 
+/** Application modal guiding students through TOR verification, document uploads, and essay responses. */
 const ApplyScholarshipModal = ({
   scholarship,
   primaryTag,

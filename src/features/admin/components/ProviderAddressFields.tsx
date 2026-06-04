@@ -35,6 +35,7 @@ interface ProviderAddressFieldsProps {
 }
 
 const areas = (locationIndex as { areas: AreaOption[] }).areas;
+/** Address input group with Philippine location autocomplete and PSGC lookup. */
 const ProviderAddressFields = ({
   province,
   city,

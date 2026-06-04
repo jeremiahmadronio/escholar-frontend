@@ -61,6 +61,7 @@ const isUnderReviewStatus = (status: string) => {
   return upper !== 'APPROVED' && upper !== 'REJECTED' && upper !== 'CLOSED';
 };
 
+/** Provider applicant pipeline page for reviewing, filtering, approving, or rejecting submissions. */
 const ApplicantPipelinePage = () => {
   const navigate = useNavigate();
   const [stats, setStats] = useState<ProviderApplicationStats | null>(null);

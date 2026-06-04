@@ -96,6 +96,7 @@ const getStatusTone = (status: string): 'success' | 'danger' | 'warning' => {
   return 'warning';
 };
 
+/** Admin dashboard showing account KPIs, system health, recent users, and 15-day trends. */
 const AdminDashboardPage = () => {
   const navigate = useNavigate();
   const [overview, setOverview] = useState<AdminDashboardOverview | null>(null);

@@ -7,6 +7,7 @@ interface LogoProps {
   className?: string;
 }
 
+/** Displays the eScholar brand logo in normal or inverted styling. */
 const Logo = ({
   size = 'normal',
   inverted = false,

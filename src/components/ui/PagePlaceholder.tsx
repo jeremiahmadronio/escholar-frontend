@@ -3,6 +3,7 @@ interface PagePlaceholderProps {
   description: string;
 }
 
+/** Placeholder page header and empty container for scaffolded routes. */
 const PagePlaceholder = ({ title, description }: PagePlaceholderProps) => {
   return (
     <div className="space-y-4">

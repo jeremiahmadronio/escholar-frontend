@@ -1,3 +1,4 @@
+/** Top utility strip above the landing header with portal label and quick links. */
 const TopUtilityBar = () => {
   return (
     <div className="bg-primary text-white/90 text-xs">

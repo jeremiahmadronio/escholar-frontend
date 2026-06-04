@@ -22,6 +22,7 @@ const LIMITS = {
 const inputClass =
   'w-full px-3 py-1.5 text-sm bg-slate-50 border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15 disabled:opacity-60 transition-all';
 
+/** Student registration page with live email availability check and Google Sign-In. */
 const RegisterPage = () => {
   const navigate = useNavigate();
   const { saveSession } = useAuth();

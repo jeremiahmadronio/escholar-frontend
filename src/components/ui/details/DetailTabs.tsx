@@ -11,6 +11,7 @@ interface DetailTabsProps {
   ariaLabel?: string;
 }
 
+/** Accessible tab switcher with keyboard navigation for detail page sections. */
 const DetailTabs = ({
   tabs,
   ariaLabel = 'Record details',

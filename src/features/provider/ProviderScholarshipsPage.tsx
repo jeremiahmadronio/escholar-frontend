@@ -88,6 +88,7 @@ const getStatusBadgeProps = (
   }
 };
 
+/** Provider page for managing scholarship programs, KPIs, status changes, and duplication. */
 const ProviderScholarshipsPage = () => {
   const navigate = useNavigate();
 

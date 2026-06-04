@@ -40,6 +40,7 @@ const getInitials = (organizationName: string, email?: string) => {
   return handle.length >= 2 ? handle.slice(0, 2).toUpperCase() : 'PR';
 };
 
+/** Provider account settings page for updating organization info, logo, and password. */
 const ProviderSettingsPage = () => {
   const { user } = useAuth();
   const [savedProfile, setSavedProfile] = useState<ProviderProfileData | null>(

@@ -10,6 +10,7 @@ export interface ProviderRow {
   status: 'Active' | 'Disabled';
 }
 
+/** Static sample provider account rows used for fallback display. */
 export const PROVIDER_ACCOUNTS: ProviderRow[] = [
   {
     id: 'prov-1',

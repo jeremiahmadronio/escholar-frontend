@@ -63,6 +63,7 @@ const getStatusBadgeProps = (
   }
 };
 
+/** Provider detail view of a scholarship program's benefits, eligibility rules, requirements, and essays. */
 const ProviderScholarshipDetailsPage = () => {
   const navigate = useNavigate();
   const { scholarshipId = '' } = useParams();

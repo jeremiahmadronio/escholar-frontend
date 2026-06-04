@@ -69,6 +69,7 @@ const isUnderReviewStatus = (status: string) => {
   return upper !== 'APPROVED' && upper !== 'REJECTED' && upper !== 'CLOSED';
 };
 
+/** Provider detail view of a student application, TOR verification, contact info, and chat thread. */
 const ProviderApplicantDetailsPage = () => {
   const navigate = useNavigate();
   const { applicationId } = useParams<{ applicationId: string }>();

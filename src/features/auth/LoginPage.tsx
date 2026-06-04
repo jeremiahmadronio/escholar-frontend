@@ -19,6 +19,7 @@ import { useAuth } from '../../hooks/useAuth';
 const OTP_LENGTH = 6;
 const RESEND_COOLDOWN_SECONDS = 30;
 
+/** Sign-in page supporting email/password login, Google Sign-In, and email MFA verification. */
 const LoginPage = () => {
   const navigate = useNavigate();
   const { saveSession } = useAuth();

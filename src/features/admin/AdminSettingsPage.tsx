@@ -31,6 +31,7 @@ const getInitials = (
   return 'AD';
 };
 
+/** Admin account settings page for updating profile details, photo, MFA, and password. */
 const AdminSettingsPage = () => {
   const { user } = useAuth();
   const [savedProfile, setSavedProfile] = useState<AdminProfileData | null>(null);

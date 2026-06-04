@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 
+/** Small pill badge displayed in chart card headers. */
 export function CardPill({ children }: { children: ReactNode }) {
   return (
     <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600">
@@ -21,6 +22,7 @@ interface ChartCardProps {
   className?: string;
 }
 
+/** Card wrapper for charts with optional header icon, badge, actions, and footer. */
 export function ChartCard({
   title,
   description,

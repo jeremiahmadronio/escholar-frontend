@@ -28,6 +28,7 @@ import AdminReportsPage from '../features/admin/AdminReportsPage';
 import { ArchiveManagementPage } from '../features/admin/ArchiveManagementPage';
 import AdminSettingsPage from '../features/admin/AdminSettingsPage';
 
+/** Top-level route table covering public, auth, student, provider, and admin portals. */
 const AppRoutes = () => {
   return (
     <Routes>

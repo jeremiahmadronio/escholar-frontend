@@ -12,6 +12,7 @@ interface AutocompleteInputProps {
   disabled?: boolean;
 }
 
+/** Text input with a filterable dropdown suggestion list. */
 const AutocompleteInput = ({
   label,
   required = false,

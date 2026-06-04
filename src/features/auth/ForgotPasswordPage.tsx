@@ -34,6 +34,7 @@ interface ModalState {
   redirectToLogin?: boolean;
 }
 
+/** Password recovery flow for requesting an email OTP, verifying it, and setting a new password. */
 const ForgotPasswordPage = () => {
   const navigate = useNavigate();
 

@@ -1,5 +1,5 @@
 import { apiClient } from './client';
-import type { PageResponse } from '../../features/admin/providers/provider.types';
+import type { PageResponse } from '../../types';
 
 export interface ArchiveStats {
   archivedCount: number;
@@ -21,6 +21,7 @@ export interface ArchiveAccountSummaryItem {
 
 const ADMIN_ARCHIVE_ENDPOINT = '/admin/archive';
 
+/** API calls for admin archive statistics and paginated archived/deleted accounts. */
 export const archiveApi = {
   getStats: () =>
     apiClient.get<ArchiveStats>(`${ADMIN_ARCHIVE_ENDPOINT}/stats`),

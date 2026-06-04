@@ -12,6 +12,7 @@ const MISSING_LABELS: Record<string, string> = {
   special: 'a special character',
 };
 
+/** Visual strength meter and checklist showing password complexity rules. */
 const PasswordStrengthIndicator = ({
   password,
 }: PasswordStrengthIndicatorProps) => {

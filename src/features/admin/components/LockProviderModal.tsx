@@ -17,6 +17,7 @@ const toLocalDatetimeInputMin = () => {
   return now.toISOString().slice(0, 16);
 };
 
+/** Modal for locking an account with an optional unlock schedule and reason. */
 const LockProviderModal = ({
   open,
   organizationName,

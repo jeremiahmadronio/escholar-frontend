@@ -1,6 +1,7 @@
 import { API_BASE_URL, STORAGE_KEYS } from '../constants';
 import type { ApiResponse, ErrorResponse } from '../../types';
 
+/** Error thrown when a backend API request returns a non-OK HTTP status. */
 export class ApiClientError extends Error {
   public readonly status: number;
   public readonly fieldErrors: Record<string, string>;
@@ -92,6 +93,7 @@ async function requestBlob(endpoint: string): Promise<Blob> {
   return response.blob();
 }
 
+/** Shared HTTP client that attaches Bearer tokens and normalizes API errors. */
 export const apiClient = {
   get: <T>(endpoint: string) => request<T>(endpoint, { method: 'GET' }),
   getBlob: (endpoint: string) => requestBlob(endpoint),

@@ -38,6 +38,7 @@ export interface RolePortalConfig {
   };
 }
 
+/** Sidebar navigation sections, default routes, and labels mapped per user role. */
 export const ROLE_PORTAL_CONFIG: Record<Role, RolePortalConfig> = {
   STUDENT: {
     subtitle: 'Student Portal',

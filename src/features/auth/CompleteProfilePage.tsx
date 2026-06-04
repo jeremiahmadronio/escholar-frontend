@@ -27,6 +27,7 @@ const LIMITS = {
 const inputClass =
   'w-full px-3 py-1.5 text-sm bg-slate-50 border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15 disabled:opacity-60 transition-all';
 
+/** Multi-step student onboarding page for filling in personal, address, and academic details. */
 const CompleteProfilePage = () => {
   const navigate = useNavigate();
   const { markProfileCompleted } = useAuth();

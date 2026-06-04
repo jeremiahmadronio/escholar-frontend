@@ -68,6 +68,7 @@ const getApplicationBadge = (
   }
 };
 
+/** Provider dashboard displaying program KPIs, recent applicants, and 7-day applicant trends. */
 const ProviderDashboardPage = () => {
   const navigate = useNavigate();
 

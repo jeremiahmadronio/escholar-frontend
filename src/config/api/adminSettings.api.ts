@@ -32,6 +32,7 @@ export interface ChangeAdminPasswordPayload {
 
 const ADMIN_SETTINGS_ENDPOINT = '/admin/settings';
 
+/** API calls for managing the signed-in admin's profile, MFA, password, and photo. */
 export const adminSettingsApi = {
   getProfile: () =>
     apiClient.get<AdminProfileData>(`${ADMIN_SETTINGS_ENDPOINT}/profile`),

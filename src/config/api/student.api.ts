@@ -1,7 +1,7 @@
 import { apiClient } from './client';
 import type { AuditLogSummaryItem } from './auditLog.api';
 import type { StudentApplicationSummary } from './scholarship.api';
-import type { PageResponse } from '../../features/admin/providers/provider.types';
+import type { PageResponse } from '../../types';
 
 export interface StudentSummaryItem {
   userId: number;
@@ -60,6 +60,7 @@ export interface StudentProfileSetupPayload {
 const ADMIN_STUDENTS_ENDPOINT = '/admin/students';
 const STUDENT_PROFILE_ENDPOINT = '/student/profile';
 
+/** API calls for admin student management and student onboarding profile setup. */
 export const studentApi = {
   getTable: (params: {
     page?: number;

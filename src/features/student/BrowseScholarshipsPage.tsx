@@ -67,6 +67,7 @@ interface BrowseScholarshipsPageProps {
   mode?: 'browse' | 'saved';
 }
 
+/** Student page for browsing or viewing saved scholarships ranked by eligibility and match score. */
 const BrowseScholarshipsPage = ({
   mode = 'browse',
 }: BrowseScholarshipsPageProps) => {

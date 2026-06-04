@@ -134,6 +134,7 @@ const getWebsiteValue = (website: string | null) => {
   }
 };
 
+/** Admin detail view for a provider's profile, documents, scholarships, and activity logs. */
 const ProviderDetailsPage = () => {
   const navigate = useNavigate();
   const { providerId = '' } = useParams();

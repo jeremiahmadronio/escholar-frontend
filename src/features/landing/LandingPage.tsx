@@ -23,6 +23,7 @@ import {
   LANDING_SCHOLARSHIPS,
 } from './data/landingData';
 
+/** Public landing page showcasing featured scholarships, categories, and FAQs. */
 const LandingPage = () => {
   const navigate = useNavigate();
   const [selectedCategory, setSelectedCategory] = useState<string>('All');

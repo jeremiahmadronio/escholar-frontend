@@ -7,6 +7,7 @@ interface DetailSkeletonProps {
   infoCardCount?: number;
 }
 
+/** Loading placeholder layout for detail pages. */
 const DetailSkeleton = ({
   backLabel,
   onBack,

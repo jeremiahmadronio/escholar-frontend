@@ -1,5 +1,6 @@
 import type { FaqItem, LandingScholarship } from '../../../types';
 
+/** Static scholarship categories, sample listings, and FAQ items for the landing page. */
 export const LANDING_CATEGORIES = [
   'All',
   'STEM',

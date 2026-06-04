@@ -75,6 +75,7 @@ const formatDate = (value: string) => {
   }).format(date);
 };
 
+/** Admin page for reviewing, restoring, or permanently deleting archived and soft-deleted accounts. */
 const ArchiveManagementPage = () => {
   const [archiveTab, setArchiveTab] = useState<ArchiveTab>('ARCHIVED');
   const [statsData, setStatsData] = useState<ArchiveStats>(EMPTY_STATS);

@@ -8,6 +8,7 @@ interface DetailPageLayoutProps {
   onBack: () => void;
 }
 
+/** Two-column page shell with a back button, optional sidebar header, and main content area. */
 const DetailPageLayout = ({
   backLabel,
   header,

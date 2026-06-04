@@ -63,10 +63,15 @@ export interface AdminSystemHealth {
   uptimeSeconds: number;
 }
 
+const ADMIN_DASHBOARD_ENDPOINT = '/admin/dashboard';
+
+/** API calls for admin dashboard overview metrics and system health checks. */
 export const adminDashboardApi = {
   getOverview: () =>
-    apiClient.get<AdminDashboardOverview>('/admin/dashboard/overview'),
+    apiClient.get<AdminDashboardOverview>(
+      `${ADMIN_DASHBOARD_ENDPOINT}/overview`
+    ),
 
   getHealth: () =>
-    apiClient.get<AdminSystemHealth>('/admin/dashboard/health'),
+    apiClient.get<AdminSystemHealth>(`${ADMIN_DASHBOARD_ENDPOINT}/health`),
 };

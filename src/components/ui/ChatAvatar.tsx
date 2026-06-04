@@ -25,6 +25,7 @@ interface ChatAvatarProps {
   isMine?: boolean;
 }
 
+/** Circular avatar for chat messages with automatic fallback to user initials. */
 const ChatAvatar = ({ name, avatarUrl, isMine = false }: ChatAvatarProps) => {
   const [failed, setFailed] = useState(false);
   const src = resolveAvatarSrc(avatarUrl);

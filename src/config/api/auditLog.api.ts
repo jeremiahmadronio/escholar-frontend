@@ -1,6 +1,5 @@
-import { API_BASE_URL, STORAGE_KEYS } from '../constants';
 import { apiClient } from './client';
-import type { PageResponse } from '../../features/admin/providers/provider.types';
+import type { PageResponse } from '../../types';
 
 export interface AuditLogSummaryItem {
   id: number;
@@ -17,6 +16,7 @@ export interface AuditLogSummaryItem {
 
 const AUDIT_LOGS_ENDPOINT = '/admin/audit-logs';
 
+/** API calls for querying and exporting system audit logs. */
 export const auditLogApi = {
   getTable: (params: {
     page?: number;
@@ -38,7 +38,7 @@ export const auditLogApi = {
     );
   },
 
-  exportCsv: async (params: { search?: string; role?: string }) => {
+  exportCsv: (params: { search?: string; role?: string }) => {
     const query = new URLSearchParams();
     if (params.search?.trim()) {
       query.set('search', params.search.trim());
@@ -46,17 +46,9 @@ export const auditLogApi = {
     if (params.role && params.role !== 'all') {
       query.set('role', params.role.toUpperCase());
     }
-    const token = localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN);
     const qs = query.toString();
-    const response = await fetch(
-      `${API_BASE_URL}${AUDIT_LOGS_ENDPOINT}/export${qs ? `?${qs}` : ''}`,
-      {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      }
+    return apiClient.getBlob(
+      `${AUDIT_LOGS_ENDPOINT}/export${qs ? `?${qs}` : ''}`
     );
-    if (!response.ok) {
-      throw new Error(`Failed to export audit logs (${response.status})`);
-    }
-    return response.blob();
   },
 };

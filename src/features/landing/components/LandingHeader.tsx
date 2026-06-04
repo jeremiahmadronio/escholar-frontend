@@ -12,6 +12,7 @@ const NAV_LINKS = [
   { id: 'faq', label: 'FAQ', href: '#faq' },
 ];
 
+/** Sticky top navigation bar for the public landing page. */
 const LandingHeader = () => {
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);

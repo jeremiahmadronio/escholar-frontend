@@ -31,6 +31,7 @@ const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID as
   | string
   | undefined;
 
+/** Renders the Google Identity Services sign-in button and forwards the ID token. */
 const GoogleAuthButton = ({
   label = 'Continue with Google',
   disabled = false,

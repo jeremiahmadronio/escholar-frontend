@@ -72,6 +72,7 @@ const formatFileSize = (size: number) =>
     ? `${(size / (1024 * 1024)).toFixed(1)} MB`
     : `${Math.max(1, Math.round(size / 1024))} KB`;
 
+/** Multi-file document upload step for attaching provider verification records. */
 const ProviderDocumentsStep = ({
   organizationType,
   documents,

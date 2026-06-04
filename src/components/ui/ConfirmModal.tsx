@@ -30,6 +30,7 @@ const BUTTON_STYLES: Record<ConfirmVariant, string> = {
   danger: 'bg-rose-600 hover:bg-rose-700 focus:ring-rose-500/40 shadow-rose-600/20',
 };
 
+/** Confirmation dialog with color variants and loading state for user actions. */
 const ConfirmModal = ({
   open,
   variant = 'primary',

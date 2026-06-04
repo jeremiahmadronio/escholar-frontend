@@ -45,6 +45,7 @@ const formatShortDate = (iso: string | null): string => {
   });
 };
 
+/** Provider page listing approved scholars with grant notice and messaging actions. */
 const ActiveScholarsPage = () => {
   const navigate = useNavigate();
   const [scholars, setScholars] = useState<ProviderScholarItem[]>([]);

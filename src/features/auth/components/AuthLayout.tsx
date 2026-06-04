@@ -12,6 +12,7 @@ interface AuthLayoutProps {
   children: ReactNode;
 }
 
+/** Split-screen layout wrapper used across login, registration, and password reset pages. */
 const AuthLayout = ({
   title,
   subtitle,

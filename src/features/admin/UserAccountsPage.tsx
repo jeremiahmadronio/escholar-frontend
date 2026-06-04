@@ -90,6 +90,7 @@ const statusBadgeProps = (
   }
 };
 
+/** Admin page for managing student accounts, login methods, and account status actions. */
 const UserAccountsPage = () => {
   const navigate = useNavigate();
   const [students, setStudents] = useState<StudentSummaryItem[]>([]);

@@ -79,6 +79,7 @@ const isUnderReviewStatus = (status: string) => {
   );
 };
 
+/** Student detail view of an application's status, documents, grant contact form, and provider chat. */
 const StudentApplicationDetailsPage = () => {
   const navigate = useNavigate();
   const { applicationId } = useParams<{ applicationId: string }>();

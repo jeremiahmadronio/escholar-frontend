@@ -122,6 +122,7 @@ const parseCurrencyValue = (formatted: string): number | undefined => {
   return Number.isFinite(num) ? num : undefined;
 };
 
+/** Multi-section form for creating or editing a scholarship program. */
 const ProviderCreateScholarshipPage = () => {
   const navigate = useNavigate();
   const { scholarshipId } = useParams();

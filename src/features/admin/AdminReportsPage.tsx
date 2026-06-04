@@ -56,6 +56,7 @@ const PRESET_OPTIONS: { key: Exclude<PresetKey, 'custom'>; label: string }[] = [
   { key: 'year', label: 'This Year' },
 ];
 
+/** Admin reports page with date-range filtering and user growth trend charts. */
 const AdminReportsPage = () => {
   const defaultRange = getPresetRange('6m');
   const [preset, setPreset] = useState<PresetKey>('6m');

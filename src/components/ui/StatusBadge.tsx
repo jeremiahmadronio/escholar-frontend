@@ -13,6 +13,7 @@ const TONE_STYLES: Record<BadgeTone, string> = {
   primary: 'bg-blue-50 text-primary',
 };
 
+/** Rounded status pill styled by semantic color tone. */
 const StatusBadge = ({ label, tone = 'neutral' }: StatusBadgeProps) => {
   return (
     <span

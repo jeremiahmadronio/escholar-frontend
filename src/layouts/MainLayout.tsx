@@ -10,6 +10,7 @@ interface MainLayoutProps {
   role: Role;
 }
 
+/** Authenticated portal shell with a responsive sidebar, mobile topbar, and route outlet. */
 const MainLayout = ({ role }: MainLayoutProps) => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const config = ROLE_PORTAL_CONFIG[role];

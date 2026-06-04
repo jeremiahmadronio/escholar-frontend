@@ -102,6 +102,7 @@ const formatTimestamp = (iso: string) => {
   return `${datePart} · ${timePart}`;
 };
 
+/** Admin audit trail page with search, role filtering, pagination, and CSV export. */
 const AuditTrailPage = () => {
   const [logs, setLogs] = useState<AuditLogSummaryItem[]>([]);
   const [totalElements, setTotalElements] = useState(0);

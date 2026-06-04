@@ -4,6 +4,7 @@ export interface PasswordRuleResult {
   passed: boolean;
 }
 
+/** Evaluates a password against each complexity rule and returns per-rule pass flags. */
 export function evaluatePassword(password: string): PasswordRuleResult[] {
   return [
     { key: 'length', label: '8+ chars', passed: password.length >= 8 },
@@ -18,6 +19,7 @@ export function evaluatePassword(password: string): PasswordRuleResult[] {
   ];
 }
 
+/** Returns true only if the password satisfies all complexity rules. */
 export function isStrongPassword(password: string): boolean {
   return evaluatePassword(password).every((rule) => rule.passed);
 }

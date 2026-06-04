@@ -11,6 +11,7 @@ interface StatsCardProps {
   item: StatItem;
 }
 
+/** Metric card displaying a KPI label, value, optional sublabel, and icon. */
 export const StatsCard = ({ item }: StatsCardProps) => {
   const Icon = item.icon;
 
@@ -40,6 +41,7 @@ interface StatsGridProps {
   items: StatItem[];
 }
 
+/** Responsive four-column grid wrapper for rendering multiple StatsCard items. */
 export const StatsGrid = ({ items }: StatsGridProps) => {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">

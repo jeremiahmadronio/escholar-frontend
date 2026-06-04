@@ -16,6 +16,7 @@ const PHONE_DIGITS_PATTERN = /^\d{10}$/;
 
 const optionalValue = (value: string) => value.trim() || null;
 
+/** Validates required provider form fields and returns per-field error messages. */
 export function validateProviderStepOne(
   form: ProviderForm
 ): ProviderFieldErrors {

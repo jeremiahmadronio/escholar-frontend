@@ -7,6 +7,7 @@ const ABOUT_HIGHLIGHTS = [
   'Track review progress online with data handling aligned to RA 10173.',
 ];
 
+/** Landing page section explaining the eScholar platform mission and key benefits. */
 const AboutSection = () => {
   return (
     <section

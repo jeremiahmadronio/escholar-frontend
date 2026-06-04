@@ -74,6 +74,7 @@ const createInitialForm = (provider: ProviderDetail): ProviderForm => ({
 const isProviderField = (field: string): field is ProviderFormField =>
   Object.prototype.hasOwnProperty.call(getEmptyProviderForm(), field);
 
+/** Modal form for editing an existing scholarship provider's organization details. */
 const EditProviderModal = ({
   provider,
   onClose,

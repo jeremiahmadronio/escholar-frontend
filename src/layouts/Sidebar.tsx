@@ -33,6 +33,7 @@ interface SidebarProps {
   onCloseMobile: () => void;
 }
 
+/** Role-based navigation sidebar with live profile avatar, settings link, and logout action. */
 const Sidebar = ({ role, mobileOpen, onCloseMobile }: SidebarProps) => {
   const navigate = useNavigate();
   const { user, logout } = useAuth();

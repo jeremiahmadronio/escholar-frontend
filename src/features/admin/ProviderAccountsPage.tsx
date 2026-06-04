@@ -206,6 +206,7 @@ const ProviderTextField = ({
 const getErrorMessage = (error: unknown) =>
   error instanceof Error ? error.message : 'Something went wrong. Please try again.';
 
+/** Admin page for listing, creating, locking, archiving, and deleting provider accounts. */
 const ProviderAccountsPage = () => {
   const navigate = useNavigate();
   const [providers, setProviders] = useState<ProviderSummaryItem[]>([]);

@@ -13,6 +13,7 @@ interface ProviderLogoUploadProps {
   onError: (message: string) => void;
 }
 
+/** Image picker and preview control for uploading a provider organization logo. */
 const ProviderLogoUpload = ({
   file,
   existingLogoUrl = null,

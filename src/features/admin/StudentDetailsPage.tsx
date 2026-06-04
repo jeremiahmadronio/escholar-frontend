@@ -84,6 +84,7 @@ const getStatus = (
   }
 };
 
+/** Admin detail view for a student's profile, active scholarships, and activity logs. */
 const StudentDetailsPage = () => {
   const navigate = useNavigate();
   const { studentId = '' } = useParams();

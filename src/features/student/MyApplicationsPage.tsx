@@ -83,6 +83,7 @@ const isUnderReviewStatus = (status: string) => {
   );
 };
 
+/** Student applications tracker showing status KPIs, submission history, and cancellation actions. */
 const MyApplicationsPage = () => {
   const navigate = useNavigate();
   const [stats, setStats] = useState<StudentApplicationStats | null>(null);

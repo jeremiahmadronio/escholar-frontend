@@ -29,6 +29,7 @@ interface DataTableProps<T> {
   emptyMessage?: string;
 }
 
+/** Reusable table with client-side search, tab or dropdown filters, and pagination. */
 export function DataTable<T>({
   data,
   columns,

@@ -26,18 +26,24 @@ export interface ChangeProviderPasswordPayload {
   confirmPassword: string;
 }
 
+const PROVIDER_SETTINGS_ENDPOINT = '/provider/settings';
+
+/** API calls for managing the signed-in provider's profile, logo, and password. */
 export const providerSettingsApi = {
   getProfile: () =>
-    apiClient.get<ProviderProfileData>('/provider/settings/profile'),
+    apiClient.get<ProviderProfileData>(`${PROVIDER_SETTINGS_ENDPOINT}/profile`),
   updateProfile: (payload: UpdateProviderProfilePayload) =>
-    apiClient.put<ProviderProfileData>('/provider/settings/profile', payload),
+    apiClient.put<ProviderProfileData>(
+      `${PROVIDER_SETTINGS_ENDPOINT}/profile`,
+      payload
+    ),
   changePassword: (payload: ChangeProviderPasswordPayload) =>
-    apiClient.patch<void>('/provider/settings/password', payload),
+    apiClient.patch<void>(`${PROVIDER_SETTINGS_ENDPOINT}/password`, payload),
   uploadLogo: (file: File) => {
     const formData = new FormData();
     formData.append('file', file);
     return apiClient.postFormData<ProviderProfileData>(
-      '/provider/settings/logo',
+      `${PROVIDER_SETTINGS_ENDPOINT}/logo`,
       formData
     );
   },

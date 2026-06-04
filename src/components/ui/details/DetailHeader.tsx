@@ -18,6 +18,7 @@ const getInitials = (name: string) =>
     .map((word) => word[0].toUpperCase())
     .join('') || '—';
 
+/** Sidebar header card displaying a record's avatar, title, status, and actions. */
 const DetailHeader = ({
   name,
   subtitle,

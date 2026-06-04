@@ -1,3 +1,4 @@
+/** Reference list of Philippine universities and colleges used for autocomplete inputs. */
 export const METRO_MANILA_SCHOOLS: string[] = [
   // State Universities & Colleges (NCR)
   'University of the Philippines Diliman',

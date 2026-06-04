@@ -50,6 +50,7 @@ const getInitials = (
   return handle.length >= 2 ? handle.slice(0, 2).toUpperCase() : 'ST';
 };
 
+/** Student account settings page for updating personal/academic info, photo, and password. */
 const StudentSettingsPage = () => {
   const { user } = useAuth();
   const [savedProfile, setSavedProfile] =

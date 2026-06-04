@@ -4,9 +4,9 @@ import type {
   ProviderScholarshipSummary,
   ScholarshipResponse,
 } from './scholarship.api';
+import type { PageResponse } from '../../types';
 import type {
   CreatedProvider,
-  PageResponse,
   ProviderCreatePayload,
   ProviderDetail,
   ProviderDocumentRow,
@@ -15,6 +15,7 @@ import type {
 
 const PROVIDERS_ENDPOINT = '/providers';
 
+/** API calls for provider account management, verification documents, scholarships, and activity. */
 export const providerApi = {
   create: (provider: ProviderCreatePayload) =>
     apiClient.post<CreatedProvider>(PROVIDERS_ENDPOINT, provider),

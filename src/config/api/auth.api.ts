@@ -29,41 +29,47 @@ export interface MfaVerifyPayload {
   code: string;
 }
 
+const AUTH_ENDPOINT = '/auth';
+
+/** API calls for login, student registration, MFA, Google OAuth, and password reset. */
 export const authApi = {
   checkEmail: (email: string) =>
     apiClient.get<{ available: boolean }>(
-      `/auth/check-email?email=${encodeURIComponent(email.trim())}`
+      `${AUTH_ENDPOINT}/check-email?email=${encodeURIComponent(email.trim())}`
     ),
 
   login: (payload: LoginPayload) =>
-    apiClient.post<AuthResponse>('/auth/login', payload),
+    apiClient.post<AuthResponse>(`${AUTH_ENDPOINT}/login`, payload),
 
   verifyMfa: (payload: MfaVerifyPayload) =>
-    apiClient.post<AuthResponse>('/auth/mfa/verify', payload),
+    apiClient.post<AuthResponse>(`${AUTH_ENDPOINT}/mfa/verify`, payload),
 
   resendMfa: (email: string) =>
-    apiClient.post<void>('/auth/mfa/resend', { email }),
+    apiClient.post<void>(`${AUTH_ENDPOINT}/mfa/resend`, { email }),
 
   registerStudent: (payload: RegisterStudentPayload) =>
-    apiClient.post<AuthResponse>('/auth/register', payload),
+    apiClient.post<AuthResponse>(`${AUTH_ENDPOINT}/register`, payload),
 
   googleAuth: (idToken: string) =>
-    apiClient.post<AuthResponse>('/auth/google', { idToken }),
+    apiClient.post<AuthResponse>(`${AUTH_ENDPOINT}/google`, { idToken }),
 
   forgotPassword: (email: string) =>
-    apiClient.post<void>('/auth/forgot-password', { email }),
+    apiClient.post<void>(`${AUTH_ENDPOINT}/forgot-password`, { email }),
 
   verifyResetCode: (payload: MfaVerifyPayload) =>
-    apiClient.post<void>('/auth/forgot-password/verify', payload),
+    apiClient.post<void>(`${AUTH_ENDPOINT}/forgot-password/verify`, payload),
 
   resetPassword: (payload: {
     email: string;
     code: string;
     newPassword: string;
-  }) => apiClient.post<void>('/auth/forgot-password/reset', payload),
+  }) => apiClient.post<void>(`${AUTH_ENDPOINT}/forgot-password/reset`, payload),
 
-  getMe: () => apiClient.get<AuthResponse>('/auth/me'),
+  getMe: () => apiClient.get<AuthResponse>(`${AUTH_ENDPOINT}/me`),
 
   logout: (refreshToken?: string | null) =>
-    apiClient.post<void>('/auth/logout', refreshToken ? { refreshToken } : {}),
+    apiClient.post<void>(
+      `${AUTH_ENDPOINT}/logout`,
+      refreshToken ? { refreshToken } : {}
+    ),
 };
